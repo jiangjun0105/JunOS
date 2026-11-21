@@ -7,6 +7,11 @@ updated: 2026-09-03
 status: draft
 ---
 
+# Links
+
+- Live demo: https://codezoom.junbot.dev/
+- GitHub repo (CodeZoom): https://github.com/jiangjun0105/codezoom
+
 # The idea
 
 When ChatGPT first appeared — before there was an API — I was sure it was going to be revolutionary, and as a developer the first thing I wanted was to code with it. The demos then (and many now) showed small projects built from scratch. Real codebases are massive; sometimes even cloning them is slow. Before you ask an AI to write code, context is the critical piece. "Context engineering" wasn't a term yet; everyone was still saying prompt engineering.
@@ -45,5 +50,5 @@ Before building a tool around a model's current weakness, ask whether the next m
 
 # To verify
 
-- Repo name and whether it's public; approximate dates.
+- Approximate dates.
 - Whether the small-specialized-model idea was tried.
