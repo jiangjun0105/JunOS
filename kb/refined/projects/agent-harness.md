@@ -11,7 +11,9 @@ status: draft
 
 The harness takes a project, collects requirements from human developers, and decomposes the work as a tree: project → epics → issues → workable tasks, which multiple agents then execute. Each task is served by dedicated coder, reviewer, and tester agents, with human-in-the-loop review gates at every level.
 
-It grew out of Digital Double, a voice-AI education project I built with Stanford GSB professors, where I was trying to boost my own productivity. Today that project's day-to-day development runs through the harness at full product velocity.
+It grew out of Digital Double, a voice-AI education project I built with Stanford GSB professors, where I was trying to boost my own productivity. Today that project's day-to-day development runs through the harness at full product velocity. The harness is a personal project, not a product; Jun plans to open-source it later (Jun, 2026-12-09).
+
+A demo video (85 seconds, `public/media/agent-harness.mp4`) sits at the top of the article: the whole loop from requirements to merged work, and how the system learns in between.
 
 # The philosophy: foundation first
 
@@ -67,9 +69,17 @@ Requirements in, verification out. The implementation loop runs on its own.
 *(Added 2026-12-10 from facts Jun confirmed on 2026-10-26 and 2026-12-10.)*
 
 - Recovery: workers pull tasks like CI runners; after a worker dies or restarts, in-progress tasks are found and resumed from saved history.
-- Retrospectives: at the end of each task the agents run a retrospective, find what did not work well, and automatically open a PR that updates the skills.
 - Document-code consistency: on each PR a reviewer agent checks that the code matches the documentation; if not, it posts a blocking comment so the docs are updated with the code change.
-- Code-owner agent: special context is recorded in markdown files in a specific folder. A change to files under a code-owner context path triggers the code-owner agent to review, so agents do not break code-owner rules or miss that context.
+- Path-triggered code-owner context: special context is recorded in markdown files in a specific folder, each tied to the paths it covers. When a PR changes files under one of those paths, the system pulls that file into the review and the code-owner agent checks the change against it, so agents do not break code-owner rules or miss that context.
+
+# Learning loop
+
+*(Added 2026-12-10 from facts Jun confirmed on 2026-12-10.)*
+
+- Retrospectives: at the end of each task the agents (worker and reviewer) run a retrospective and find what did not work well.
+- Findings update one of three places, each through an automatically opened PR: the skills, the centralized documents, and the path-triggered code-owner context documents. If the problem came from an out-of-date document, the document is fixed rather than a skill. Retrospectives are also how the code-owner context documents stay in sync.
+- Periodic quality review: scheduled reviews of code quality, skill quality and documentation. Their findings become ordinary tasks (refactors, skill updates, doc updates) that go through the same loop. The purpose is to reduce the repository's entropy as changes accumulate.
+- Agent PRs therefore cover several types, not only features: fix, feat, test, docs, refactor.
 
 # Results
 
@@ -91,7 +101,7 @@ The web interface shown in the demo video is built on [Multica](https://github.c
 
 # To verify
 
-- Name of the harness; open-source status.
+- Name of the harness; open-source date (the plan to open-source is confirmed, 2026-12-09).
 - Runtime details (Claude Code sessions vs. API, how the task DAG/state is stored, GitHub bot implementation).
 - Hardest failure mode fixed and what remains unsolved; where the human sits in a typical day.
 - Whether the same harness drives the fly-brain research experiments.

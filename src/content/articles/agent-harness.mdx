@@ -2,6 +2,11 @@
 
 *A multi-agent SDLC automation system, built bottom-up.*
 
+<video src="/media/agent-harness.mp4" poster="/media/agent-harness-poster.jpg" controls preload="metadata" playsInline style={{ width: "100%", height: "auto" }} />
+
+*Demo video, 85 seconds: the whole loop from requirements to merged work, and how the system
+learns in between.*
+
 ## What it is
 
 The harness takes a project, collects requirements from human developers, and decomposes the
@@ -12,9 +17,8 @@ tester agents, with human-in-the-loop review gates at every level.
 
 It grew out of Digital Double, a voice-AI education project I built with Stanford GSB
 professors, where I was trying to boost my own productivity. Today that project's day-to-day
-development runs through the harness at full product velocity.
-
-<video src="/media/agent-harness.mp4" poster="/media/agent-harness-poster.jpg" controls preload="metadata" playsInline style={{ width: "100%", height: "auto" }} />
+development runs through the harness at full product velocity. The harness itself is a personal
+project, not a product, and I plan to open-source it.
 
 ## The philosophy: foundation first
 
@@ -105,22 +109,69 @@ good its tooling is, and how much verification setup already exists all move it.
 
 ## How it keeps itself working
 
-Running for months means two things have to hold: work must survive a crash, and the system
-must get better from its own mistakes without me editing it by hand.
+Running for months means two things have to hold: work must survive a crash, and agents must
+not drift away from the docs and the rules of the code they touch.
 
 - Recovery. Workers pull tasks the way CI runners do. When a worker dies or restarts, it finds
   the tasks that were in progress and resumes them from their saved history instead of
   starting over.
-- Retrospectives that change the skills. At the end of each task the agents run a
-  retrospective, find what did not work well, and open a PR that updates the skills. The next
-  task runs on the improved version.
 - Docs must match code. On every PR a reviewer agent checks whether the code still matches
   the documentation. If it does not, it posts a blocking comment, so the docs are updated in
   the same change as the code.
-- A code-owner agent. Context that only applies to certain parts of the codebase lives in
-  markdown files in a dedicated folder. When a change touches paths covered by one of them,
-  the code-owner agent is triggered to review it, so agents do not break those rules or miss
-  that context.
+- Context that follows the code. Some knowledge only matters for one part of the codebase. It
+  lives in markdown files in a dedicated folder, each tied to the paths it covers. When a PR
+  touches one of those paths, the system pulls that file into the review, and a code-owner
+  agent checks the change against it. The context shows up exactly when it is relevant, so
+  agents do not break those rules and nobody has to remember the file exists.
+
+## How it learns
+
+Delivery is one loop. A second loop runs around it and changes the system itself.
+
+<Flow
+  title="The whole loop"
+  columns={[
+    {
+      label: 'Delivery',
+      accent: true,
+      steps: ['Requirements (you)', 'Plan', 'Build', 'Review', 'Verify', 'Gate (you)', 'Merge'],
+    },
+    {
+      label: 'After every task',
+      steps: [
+        'Retrospective',
+        { text: 'Skills, central docs, owner context', via: 'findings' },
+        { text: 'Next task runs on the update', via: 'as PRs' },
+      ],
+    },
+    {
+      label: 'On a schedule',
+      steps: [
+        'Quality review',
+        { text: 'Refactor and update tasks', via: 'code, skills, docs' },
+        { text: 'Plan', via: 'back into' },
+      ],
+    },
+  ]}
+/>
+
+- A retrospective after every task. When a task is done, the worker and the reviewer each write
+  down what did not work well.
+- Findings go to one of three places, depending on the cause: the skills (how agents do the
+  work), the central docs (what the system is supposed to be), or the path-triggered code-owner
+  context (what is special about one part of the code). If a task went wrong because a document
+  was out of date, the fix goes to the document, not to a skill.
+- Every fix arrives as a PR. The updates are opened automatically, and the next task runs on
+  the updated versions. This is also how the code-owner context stays in sync with the code it
+  describes.
+- Periodic quality reviews. Code that changes this fast gets messier over time. On a schedule,
+  the harness reviews the quality of the code, the skills, and the docs. What it finds becomes
+  ordinary tasks (refactors, skill updates, doc updates) that go back through the same plan,
+  build, review, verify loop. That is what keeps the repository's entropy down while hundreds
+  of changes land every week.
+
+So the agents' PRs are not only features. Fixes, tests, docs, and refactors all come through
+the same loop, with the same review and verification.
 
 ## Results
 
@@ -149,5 +200,5 @@ the open-source workspace for human + agent teams. I used its frontend as the ba
 harness on top of it. Thank you to the Multica team for building it in the open.
 
 {/* TODO (from kb/refined/projects/agent-harness.md): the harness has no public name yet and
-    its open-source status is undecided; runtime details (sessions vs. API, task state store,
+    no open-source date is set; runtime details (sessions vs. API, task state store,
     GitHub bot implementation) are deliberately not stated. */}
