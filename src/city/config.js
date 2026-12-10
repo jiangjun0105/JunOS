@@ -8,7 +8,7 @@ export const ISLANDS = [
   { box: [37.824, 37.8295, -122.4265, -122.4195], step: 12 },
   { box: [37.805, 37.833, -122.38, -122.358], step: 20 },
 ]
-export const HOME = { pos: [5200, 8200, 12500], tgt: [-1200, 0, -800] } // overview camera, scene metres
+export const HOME = { pos: [4240, 6970, 10505], tgt: [-1200, 0, -800] } // overview camera, scene metres
 
 // Camera motion (see camera.js for yaw / pitch / dist). Opening an app = swing, then dolly; heading is kept throughout.
 export const MOTION = {

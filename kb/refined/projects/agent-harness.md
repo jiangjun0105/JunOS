@@ -61,6 +61,10 @@ Epics are done; the last layer is full projects. The target is a challenge like 
 
 I looked at popular multi-agent UIs and frameworks, and at Paperclip, before building this. Generic multi-agent frameworks mostly ask you to define agents and skills without a clear tree structure or execution loop. Paperclip works one level up, with concepts like "digital employees." Both are top-down solutions without a proven foundation underneath.
 
+# Acknowledgements
+
+The web interface shown in the demo video is built on [Multica](https://github.com/multica-ai/multica), the open-source workspace for human + agent teams. I used its frontend as the base and built the harness on top of it. Thank you to the Multica team for building it in the open.
+
 # To verify
 
 - Name of the harness; open-source status.
