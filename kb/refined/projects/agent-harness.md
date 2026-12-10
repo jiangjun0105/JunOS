@@ -3,7 +3,7 @@ title: Agent Harness — multi-agent SDLC automation built bottom-up
 section: projects
 tags: [agent-harness, multi-agent, sdlc, claude-code, cursor, skills, github-bot, docker-compose, developer-velocity]
 sources: [raw/2026-09-03-projects-agent-harness.md, resume Aug 2026]
-updated: 2026-09-03
+updated: 2026-12-09
 status: draft
 ---
 
@@ -49,9 +49,23 @@ So a day starts like this. First I look at what got done overnight and which of 
 
 Requirements in, verification out. The implementation loop runs on its own.
 
+# Verification and human approval
+
+*(Added 2026-12-09 from facts Jun confirmed on 2026-10-26, 2026-10-27 and 2026-11-13.)*
+
+- For every issue the harness writes explicit verification criteria from the issue description. Every technical design covers both the feature and how it will be verified. Each criterion is recorded with its status.
+- A verification setup is built with each feature: tools that let an agent open the dev environment, plus test fixtures (seeded users, specific scenarios).
+- A verifier agent operates the running full-stack app in a browser, checks each criterion and records a verdict. Evidence is saved as a text summary, screenshots, or short videos for human review.
+- A facilitator agent decides, per failed criterion: fix, escalate to a human, close as won't-fix, or split an issue that is too large.
+- Agents review and validate every PR and escalate to a human when needed.
+- Tasks are chained by dependency into a DAG under the project → epics → issues → tasks tree.
+- Qualitative result only: without the loop many criteria failed, mostly at integration points between independently built parts; work that passes verification rarely needs rework on human review. No rate has been measured.
+
 # Results
 
-Against vanilla Claude Code and Codex baselines I systematically analyzed agent failure modes to tune prompts, tool-use strategies, and context construction. The outcome is 10x+ single-developer velocity, roughly 70 PRs per repo per developer.
+About 900 merged PRs a week, up from about 100, driven by improvements to the harness. One engineer runs the system, answering escalated questions. Self-reported.
+
+*(2026-12-09: replaces "10x+ single-developer velocity, roughly 70 PRs per repo per developer" and the comparison against Claude Code and Codex baselines. The 70 figure had no time period, and no baseline comparison with a stated method exists.)*
 
 # What's next
 

@@ -5,9 +5,10 @@
 ## What it is
 
 The harness takes a project, collects requirements from human developers, and decomposes the
-work as a tree: project → epics → issues → workable tasks, which multiple agents then execute.
-Each task is served by dedicated coder, reviewer, and tester agents, with human-in-the-loop
-review gates at every level.
+work as a tree: project → epics → issues → workable tasks. Tasks are chained by their
+dependencies into a DAG, so a task starts only when the work it depends on has passed, and
+independent tasks run in parallel. Each task is served by dedicated coder, reviewer, and
+tester agents, with human-in-the-loop review gates at every level.
 
 It grew out of Digital Double, a voice-AI education project I built with Stanford GSB
 professors, where I was trying to boost my own productivity. Today that project's day-to-day
@@ -37,7 +38,7 @@ domain knowledge. Once each skill was verified, I put a facilitator on top:
 1. Facilitator — decomposes a feature into workable tasks.
 2. Worker — implements the design.
 3. Reviewer — reviews the code.
-4. Test Auditor and Tester — verify the implementation.
+4. Test Auditor and Tester — verify the implementation (more on this below).
 
 Automation simply triggers a proven skill in a fresh session. That is the whole trick.
 
@@ -72,11 +73,38 @@ write them down for the agents to pick up.
 
 Requirements in, verification out. The implementation loop runs on its own.
 
+## Verification and human approval
+
+Writing the code is the easy part to automate. Knowing whether it is right is the part I spent
+the most time on.
+
+- Criteria before code. For every issue the harness writes explicit verification criteria from
+  the issue description, and every technical design covers two things: the feature, and how the
+  feature will be verified. Each criterion is recorded with its status.
+- A verification setup is built with the feature: tools that let an agent bring up the dev
+  environment, plus test fixtures such as seeded users and specific scenarios.
+- Tester agents use the product. A tester agent operates the running full-stack app in a browser,
+  the way a tester would, checks each criterion, and records a verdict.
+- Evidence is saved for a human: a text summary, screenshots, or a short video for each result,
+  so I can check the agent's claim without redoing its work.
+- A facilitator decides what happens next. For each failed criterion it sends the work back to
+  be fixed, escalates the question to a human, closes the issue as won't-fix, or splits an issue
+  that turned out too large.
+- Humans approve at the gates. Agents review and validate every PR and escalate when they need
+  a decision; I answer the escalated questions and accept or reject what is flagged for me.
+
+Before this loop existed, many criteria failed, mostly at integration points where separate
+groups of agents had built parts independently. With review before verification and
+verification against the running app, agents iterate until every criterion passes before
+handing off, and work that passes rarely needs rework when I review it. I have not measured
+that as a rate yet, so I am not putting a percentage on it.
+
 ## Results
 
-Against vanilla Claude Code and Codex baselines I systematically analyzed agent failure modes
-to tune prompts, tool-use strategies, and context construction. The outcome is 10x+
-single-developer velocity, roughly 70 PRs per repo per developer.
+The harness now merges about 900 PRs a week on this project, up from about 100 when it first
+ran end to end. One engineer runs it: I write requirements, answer escalated questions, and
+verify what is flagged for me. The count is merged PRs, each reviewed and verified by agents
+before merge, and it is self-reported from my own repositories.
 
 ## What's next
 
