@@ -6,18 +6,19 @@ import { EffectComposer } from 'three/examples/jsm/postprocessing/EffectComposer
 import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js'
 import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPass.js'
 import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js'
-import { HOME, COLOR, MOTION } from './config.js'
-import { loadTerrain, buildGround, waveTime } from './terrain.js'
+import { HOME, COLOR, MOTION, INTRO } from './config.js'
+import { loadTerrain, buildGround, buildCoast, waveTime } from './terrain.js'
 import { buildBridges } from './bridges.js'
 import { buildSea } from './sea.js'
-import { loadOSM, buildCity } from './osm.js'
+import { loadOSM, buildRoads, buildBuildings } from './osm.js'
 import { createIcons } from './icons.js'
 import { createFlights, orbitOf, EASE } from './camera.js'
+import { createIntro, reveal, rise } from './reveal.js'
 
 const DEG = Math.PI / 180
 
 // → { focus(appId, shift), release(), home(), setShift(px), dispose() }
-//   on.open(appId) when an icon is clicked, on.hover(appId | null), on.status(text) once the data has loaded
+//   on.open(appId) when an icon is clicked, on.hover(appId | null), on.status(text) as the data loads
 export function createCity(root, on) {
   let W = root.clientWidth,
     H = root.clientHeight
@@ -58,8 +59,10 @@ export function createCity(root, on) {
   const flights = createFlights(camera, controls)
   flights.resize(W, H)
 
+  const intro = createIntro(INTRO),
+    stage = intro.stages
   const sea = buildSea()
-  scene.add(sea.group)
+  scene.add(reveal(sea.group, stage.ground))
 
   const composer = new EffectComposer(renderer)
   composer.addPass(new RenderPass(scene, camera))
@@ -72,7 +75,7 @@ export function createCity(root, on) {
     pending = null,
     shift = 0,
     back = null,
-    city = null,
+    traffic = null,
     disposed = false
 
   function focus(appId, px) {
@@ -140,24 +143,49 @@ export function createCity(root, on) {
   }
   addEventListener('resize', resize)
 
-  // --- load + build. Each source fails soft: no terrain → flat city, no OSM → terrain only ---
-  Promise.all([loadTerrain(), loadOSM().catch(() => null)]).then(([terrain, osm]) => {
+  // --- load + build, a layer at a time (reveal.js uncovers each): the coastline as soon as OSM is in, then the ground, the
+  // roads, the buildings. Each source fails soft: no terrain → flat city, no OSM → terrain only ---
+  const nextFrame = () => new Promise((ok) => requestAnimationFrame(ok)) // spreads the building work, so the reveal keeps moving
+  const osmLoad = loadOSM().catch(() => null)
+  osmLoad.then((osm) => {
     if (disposed) return
-    scene.add(buildGround(terrain, osm ? osm.coast : []), buildBridges(terrain.y))
-    if (osm) {
-      city = buildCity(osm, terrain.y)
-      scene.add(city.group)
-    }
+    if (osm) scene.add(reveal(buildCoast(osm.coast), stage.coast))
+    intro.ready('coast', !!osm)
+    if (osm && !icons) on.status('COASTLINE ✓ · LOADING ELEVATION …')
+  })
+  Promise.all([loadTerrain(), osmLoad]).then(async ([terrain, osm]) => {
+    if (disposed) return
+    scene.add(
+      reveal(buildGround(terrain), stage.ground),
+      reveal(buildBridges(terrain.y), stage.ground),
+    )
+    intro.ready('ground')
     icons = createIcons(scene, layer, leads, terrain.y, {
       open: (app) => on.open(app.id),
       hover: (app) => on.hover(app?.id ?? null),
     })
-    on.status(
-      osm
-        ? `REAL DATA · ELEVATION ${terrain.city ? '✓' : '✗'} · ${city.stats}`
-        : 'OSM UNAVAILABLE · TERRAIN ONLY',
-    )
     if (pending) focus(...pending)
+    if (!osm) {
+      intro.ready('roads', false)
+      intro.ready('blds', false)
+      on.status('OSM UNAVAILABLE · TERRAIN ONLY')
+      return
+    }
+    on.status(`ELEVATION ${terrain.city ? '✓' : '✗'} · RAISING THE CITY …`)
+    await nextFrame()
+    if (disposed) return
+    const roads = buildRoads(osm.roads, terrain.y)
+    scene.add(reveal(roads.group, stage.roads))
+    traffic = roads.update
+    intro.ready('roads')
+    await nextFrame()
+    if (disposed) return
+    const blds = buildBuildings(osm.blds, terrain.y)
+    scene.add(rise(blds.group, stage.blds))
+    intro.ready('blds')
+    on.status(
+      `REAL DATA · ELEVATION ${terrain.city ? '✓' : '✗'} · ${blds.count} BUILDINGS · ${roads.count} ROADS · ${roads.cars} VEHICLES`,
+    )
   })
 
   // #trace exposes internals for scripts/city/trace.mjs
@@ -167,18 +195,23 @@ export function createCity(root, on) {
       controls,
       flights,
       MOTION,
+      intro,
       get icons() {
         return icons
       },
     }
 
   const clock = new THREE.Clock()
+  let last = 0
   renderer.setAnimationLoop(() => {
     const t = clock.getElapsedTime()
+    intro.update(Math.min(t - last, 0.05)) // a long frame (building a layer) pauses the reveal instead of skipping it
+    last = t
+    if (stage.blds.t >= 0) root.classList.add('lit') // the icons fade in with the buildings (city.css)
     flights.update()
     waveTime.value = t
     sea.update()
-    city?.update()
+    traffic?.()
     controls.update()
     composer.render()
     icons?.update(t, camera, { W, H })
@@ -196,6 +229,7 @@ export function createCity(root, on) {
     composer.dispose()
     renderer.dispose()
     root.replaceChildren()
+    root.classList.remove('lit')
   }
 
   return { focus, release, home, setShift, dispose }

@@ -18,6 +18,16 @@ export const MOTION = {
   back: { ms: 1800 }, // close / Overview: fly back in one eased leg
 }
 
+// Load-in (reveal.js): a wavefront per layer runs out from Civic Center, in this order. `at(t)` = its radius in metres after
+// t seconds, `max` = the radius that ends the stage, `band` = metres of glow behind the front (for buildings: the distance over
+// which one rises), `gap` = seconds the stage before it must have been running.
+export const INTRO = {
+  coast: { at: (t) => 7500 * t, max: 16000, band: 1400, gap: 0 },
+  ground: { at: (t) => 8000 * t + 5000 * t ** 3, max: 70000, band: 1800, gap: 0.5 }, // terrain, sea, bridges, ferry routes
+  roads: { at: (t) => 7000 * t, max: 16000, band: 1200, gap: 0.5 }, // and the traffic on them
+  blds: { at: (t) => 4500 * t, max: 17000, band: 1600, gap: 0.6 },
+}
+
 // 3D colours. The DOM accent / cyan come from the CSS variables in src/styles/theme.css.
 // The tokens are RGB triples ("255 178 63"); this module is only evaluated in the browser (scene.js is imported on mount).
 const css = (name) =>

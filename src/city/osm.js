@@ -19,35 +19,45 @@ export async function loadOSM() {
     coast: d.c.map(pairs),
   }
 }
-// extruded footprints seated on the terrain at their centroid; dark fill + edges that brighten with height
-function buildings(blds, groundY) {
-  const geos = []
-  for (const { pts, h } of blds) {
-    if (pts.length < 4) continue
+// extruded footprints seated on the terrain at their centroid; dark fill + edges that brighten with height.
+// Every vertex carries `rise` = [ground height, the building's distance from the origin (a little scattered)] for the load-in.
+// → { group, count }
+export function buildBuildings(blds, groundY) {
+  const fills = [],
+    edges = []
+  blds.forEach(({ pts, h }, i) => {
+    if (pts.length < 4) return
     const cx = pts.reduce((s, p) => s + p[0], 0) / pts.length,
-      cz = pts.reduce((s, p) => s + p[1], 0) / pts.length
+      cz = pts.reduce((s, p) => s + p[1], 0) / pts.length,
+      y = groundY(cx, cz),
+      far = Math.hypot(cx, cz) + ((i * 0.618) % 1) * 700
     const g = new THREE.ExtrudeGeometry(
       new THREE.Shape(pts.map(([x, z]) => new THREE.Vector2(x, -z))),
       { depth: h, bevelEnabled: false },
     )
     g.deleteAttribute('uv')
     g.deleteAttribute('normal')
-    g.translate(0, 0, groundY(cx, cz))
-    geos.push(g)
-  }
-  const m = mergeGeometries(geos)
-  m.rotateX(-Math.PI / 2)
-  const e = new THREE.EdgesGeometry(m, 30),
-    p = e.attributes.position,
-    c = []
-  for (let i = 0; i < p.count; i++) {
-    const k = Math.min(1, p.getY(i) / 240)
-    c.push(0.05 + 0.55 * k, 0.45 + 0.5 * k, 0.55 + 0.45 * k)
-  }
-  e.setAttribute('color', new THREE.Float32BufferAttribute(c, 3))
-  const g = new THREE.Group().add(
+    g.translate(0, 0, y)
+    const e = new THREE.EdgesGeometry(g, 30),
+      p = e.attributes.position,
+      c = []
+    for (let k = 0; k < p.count; k++) {
+      const u = Math.min(1, p.getZ(k) / 240) // z is still up here
+      c.push(0.05 + 0.55 * u, 0.45 + 0.5 * u, 0.55 + 0.45 * u)
+    }
+    e.setAttribute('color', new THREE.Float32BufferAttribute(c, 3))
+    for (const q of [g, e]) {
+      const n = q.attributes.position.count,
+        r = new Float32Array(n * 2)
+      for (let k = 0; k < n; k++) r.set([y, far], k * 2)
+      q.setAttribute('rise', new THREE.BufferAttribute(r, 2))
+    }
+    fills.push(g)
+    edges.push(e)
+  })
+  const group = new THREE.Group().add(
     new THREE.Mesh(
-      m,
+      mergeGeometries(fills).rotateX(-Math.PI / 2),
       new THREE.MeshBasicMaterial({
         color: COLOR.building,
         polygonOffset: true,
@@ -55,9 +65,12 @@ function buildings(blds, groundY) {
         polygonOffsetUnits: 1,
       }),
     ),
-    new THREE.LineSegments(e, new THREE.LineBasicMaterial({ vertexColors: true })),
+    new THREE.LineSegments(
+      mergeGeometries(edges).rotateX(-Math.PI / 2),
+      new THREE.LineBasicMaterial({ vertexColors: true }),
+    ),
   )
-  return { group: g, count: geos.length }
+  return { group, count: fills.length }
 }
 
 // light dots running both ways along random roads (pts = [x, z, y]); update() advances them one frame
@@ -82,23 +95,18 @@ function traffic(roads, n = 1500) {
   return { points, count: cars.length, update }
 }
 
-// → { group, stats, update }
-export function buildCity({ blds, roads }, groundY) {
-  const b = buildings(blds, groundY)
-  // roads drape over the terrain; bridge decks ride at ≥ 60 m
+// roads draped over the terrain (bridge decks ride at ≥ 60 m), with the traffic. → { group, count, cars, update }
+export function buildRoads(roads, groundY) {
   const r3 = roads.map((r) =>
     r.pts.map(([x, z]) => [x, z, r.deck ? Math.max(groundY(x, z) + 2, 60) : groundY(x, z) + 2]),
   )
-  const rp = r3.flatMap((r) => segs(r))
   const cars = traffic(r3)
   const group = new THREE.Group().add(
-    b.group,
-    lines(rp, new THREE.LineBasicMaterial({ color: COLOR.cyan, transparent: true, opacity: 0.4 })),
+    lines(
+      r3.flatMap((r) => segs(r)),
+      new THREE.LineBasicMaterial({ color: COLOR.cyan, transparent: true, opacity: 0.4 }),
+    ),
     cars.points,
   )
-  return {
-    group,
-    stats: `${b.count} BUILDINGS · ${roads.length} ROADS · ${cars.count} VEHICLES`,
-    update: cars.update,
-  }
+  return { group, count: roads.length, cars: cars.count, update: cars.update }
 }

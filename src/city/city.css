@@ -54,6 +54,14 @@
   pointer-events: none;
   width: 100%;
   height: 100%;
+  opacity: 0; /* until the load-in reaches the buildings (scene.js) */
+  transition: opacity 1.2s ease-out;
+}
+.lit > :is(.city-icons, .city-leads) {
+  opacity: 1;
+}
+.city-stage:not(.lit) .ic3 {
+  pointer-events: none;
 }
 .city-leads .ld {
   stroke: rgb(var(--accent) / 0.65);

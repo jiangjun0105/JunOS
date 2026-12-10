@@ -9,6 +9,8 @@ Each app floats as a reticle over a landmark. Clicking one flies the camera ther
   The other modules each build one layer. `camera.js` runs camera flights as orbit legs (yaw / pitch / dist around a target).
 - Edit landmarks (app id, place, coordinates, label) in `landmarks.js`. It is pure data and safe to import on the server.
   Edit colours, islands, the camera and the motion timings (`MOTION`) in `config.js`.
+- The load-in is staged: coastline → terrain and sea → roads → buildings rising, each uncovered by a wavefront running out from
+  Civic Center (`reveal.js`, shader-only). Its speeds and order are `INTRO` in `config.js`. With reduced motion the layers just appear.
   To add an app, add its component and registry entry (`src/os/apps.tsx`) and a landmark.
 - Run it with `pnpm dev`. `#cam=x,y,z,tx,ty,tz` opens a fixed camera view.
 - Check the motion after touching it: `node scripts/city/trace.mjs [url] [app ids...]`.

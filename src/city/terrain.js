@@ -1,4 +1,4 @@
-// Terrain: AWS Terrarium elevation tiles → one graded wire grid (land + animated sea), fine island meshes, and the coastline.
+// Terrain: AWS Terrarium elevation tiles → one graded wire grid (land + animated sea) and fine island meshes. Plus the coastline.
 import * as THREE from 'three'
 import { EX, CITY, REGION, ISLANDS, COLOR } from './config.js'
 import { xz, ll, inBox, lines, segs } from './geo.js'
@@ -133,7 +133,14 @@ function grid(xs, zs, elev, opacity, withSea = true) {
   return g
 }
 
-export function buildGround({ city, region }, coast) {
+// the OSM coastline, flat just above sea level: needs no terrain, so it can be drawn first
+export const buildCoast = (coast) =>
+  lines(
+    coast.flatMap((c) => segs(c, 3)),
+    new THREE.LineBasicMaterial({ color: COLOR.coast }),
+  )
+
+export function buildGround({ city, region }) {
   const g = new THREE.Group()
   // one grid whose spacing grows smoothly from 110 m at the centre to 700 m at the rim, ~48 km out
   const N = 157,
@@ -163,7 +170,5 @@ export function buildGround({ city, region }, coast) {
       for (let z = z0; z <= z1; z += step) zs.push(z)
       g.add(grid(xs, zs, city, 0.6, false))
     }
-  const cp = coast.flatMap((c) => segs(c, 3))
-  g.add(lines(cp, new THREE.LineBasicMaterial({ color: COLOR.coast })))
   return g
 }
