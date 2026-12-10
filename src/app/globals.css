@@ -90,7 +90,7 @@
   }
 
   /* ---- long-form body: the "spec sheet" reader ----
-     Plex Sans body capped at ~62ch; h2s become numbered (// 01) section labels.
+     Plex Sans body capped at ~80ch; h2s become numbered (// 01) section labels.
      When the window is wide enough they float into a left gutter like a
      datasheet; narrow windows stack them above the text instead. */
   .article-prose {
@@ -100,7 +100,7 @@
     color: rgb(var(--ink) / 0.92);
   }
   .article-prose > * {
-    max-width: 62ch;
+    max-width: 80ch;
   }
   /* big screens: scale the type up rather than stretching lines past a readable measure */
   @media (min-width: 2000px) {
@@ -108,7 +108,7 @@
       font-size: 19px;
     }
     .article-prose > * {
-      max-width: 68ch;
+      max-width: 88ch;
     }
   }
   .article-prose > :first-child {
@@ -218,12 +218,14 @@
       calc(100% - 14px);
   }
 
-  /* wide window: h2s float into a 150px gutter and the text column is pushed
+  /* wide window: h2s float into a 190px gutter and the text column is pushed
      past it (a container query styles descendants, so the offset goes on the
-     children); h1, its subtitle and rules span the full width */
-  @container (min-width: 640px) {
+     children); h1, its subtitle and rules span the full width. The gutter is
+     sized to hold the longest single-word label ("Acknowledgements", ~172px)
+     on one line; anything longer breaks mid-word rather than crossing the rule. */
+  @container (min-width: 680px) {
     .article-prose > * {
-      margin-left: 174px;
+      margin-left: 214px;
     }
     .article-prose > h1,
     .article-prose > h1 + p:has(> em:only-child, > em:first-child + a.article-gh),
@@ -233,8 +235,9 @@
     .article-prose > h2 {
       float: left;
       clear: left;
-      width: 150px;
+      width: 190px;
       margin: 0.3em 0 0;
+      overflow-wrap: break-word;
       padding-right: 12px;
       border-right: 1px solid rgb(var(--cyan) / 0.4);
       text-align: right;

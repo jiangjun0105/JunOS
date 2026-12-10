@@ -13,22 +13,22 @@ import { WindowUrlSync } from './WindowUrlSync'
  * The desktop: San Francisco in 3D (src/city), with each app as a reticle over a
  * landmark, and ONE window. The window is hidden → `peek` (hovering an icon shows
  * a small card in the top-right corner) → `open` (click: it grows from that card,
- * holding the corner, while the camera swings to the landmark and pushes in).
+ * holding the right edge, while the camera swings to the landmark and pushes in).
  */
 type Rect = { x: number; y: number; w: number; h: number }
 
-const PEEK = { w: 320, h: 168 }
-const OPEN = { left: 0.36, top: 56, m: 20, compact: 720, max: 1600 } // below `compact` px wide the open window takes the full width; never wider than `max`
+const PEEK = { w: 320, h: 168, top: 56 } // sits below the Overview button
+const OPEN = { left: 0.36, m: 20, compact: 720, max: 1600 } // below `compact` px wide the open window takes the full width; never wider than `max`. The Overview button hides while a window is open (city.css), so the window runs the full height
 
 const peekRect = (W: number): Rect => ({
   x: W - PEEK.w - OPEN.m,
-  y: OPEN.top,
+  y: PEEK.top,
   w: PEEK.w,
   h: PEEK.h,
-}) // shares the open window's top-right corner
+}) // shares the open window's right edge
 function openRect(W: number, H: number): Rect {
   const x = W < OPEN.compact ? OPEN.m : Math.max(Math.round(W * OPEN.left), W - OPEN.m - OPEN.max)
-  return { x, y: OPEN.top, w: W - x - OPEN.m, h: H - OPEN.top - OPEN.m }
+  return { x, y: OPEN.m, w: W - x - OPEN.m, h: H - 2 * OPEN.m }
 }
 const openShift = (W: number) => (W - openRect(W, 0).x) / 2 // centres the landmark in the strip left of the open window
 const deg = (v: number) => Math.abs(v).toFixed(4) + '°'
