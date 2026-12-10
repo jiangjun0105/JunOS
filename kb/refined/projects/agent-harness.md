@@ -59,7 +59,8 @@ Requirements in, verification out. The implementation loop runs on its own.
 - A facilitator agent decides, per failed criterion: fix, escalate to a human, close as won't-fix, or split an issue that is too large.
 - Agents review and validate every PR and escalate to a human when needed.
 - Tasks are chained by dependency into a DAG under the project → epics → issues → tasks tree.
-- Qualitative result only: without the loop many criteria failed, mostly at integration points between independently built parts; work that passes verification rarely needs rework on human review. No rate has been measured.
+- Qualitative result only: without the loop many criteria failed, mostly at integration points between independently built parts; work that passes verification rarely needs rework on human review (no rework rate measured).
+- Measured on one repository (Jun, 2026-12-10): about 68% of tasks finish with a clear pass on verification and no human intervention. The figure is specific to that repository; documentation completeness, tooling and verification infrastructure all affect it.
 
 # Recovery and self-maintenance
 

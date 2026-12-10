@@ -96,8 +96,12 @@ the most time on.
 Before this loop existed, many criteria failed, mostly at integration points where separate
 groups of agents had built parts independently. With review before verification and
 verification against the running app, agents iterate until every criterion passes before
-handing off, and work that passes rarely needs rework when I review it. I have not measured
-that as a rate yet, so I am not putting a percentage on it.
+handing off, and work that passes rarely needs rework when I review it.
+
+I recently measured it on one repository: about 68% of tasks finish with a clear pass on
+verification and no human involved at all. The rest need me, for an escalated question or a
+check by hand. That number belongs to that repository. How complete its documentation is, how
+good its tooling is, and how much verification setup already exists all move it.
 
 ## How it keeps itself working
 
