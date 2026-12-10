@@ -3,7 +3,7 @@ title: Agent Harness — multi-agent SDLC automation built bottom-up
 section: projects
 tags: [agent-harness, multi-agent, sdlc, claude-code, cursor, skills, github-bot, docker-compose, developer-velocity]
 sources: [raw/2026-09-03-projects-agent-harness.md, resume Aug 2026]
-updated: 2026-12-09
+updated: 2026-12-10
 status: draft
 ---
 
@@ -60,6 +60,15 @@ Requirements in, verification out. The implementation loop runs on its own.
 - Agents review and validate every PR and escalate to a human when needed.
 - Tasks are chained by dependency into a DAG under the project → epics → issues → tasks tree.
 - Qualitative result only: without the loop many criteria failed, mostly at integration points between independently built parts; work that passes verification rarely needs rework on human review. No rate has been measured.
+
+# Recovery and self-maintenance
+
+*(Added 2026-12-10 from facts Jun confirmed on 2026-10-26 and 2026-12-10.)*
+
+- Recovery: workers pull tasks like CI runners; after a worker dies or restarts, in-progress tasks are found and resumed from saved history.
+- Retrospectives: at the end of each task the agents run a retrospective, find what did not work well, and automatically open a PR that updates the skills.
+- Document-code consistency: on each PR a reviewer agent checks that the code matches the documentation; if not, it posts a blocking comment so the docs are updated with the code change.
+- Code-owner agent: special context is recorded in markdown files in a specific folder. A change to files under a code-owner context path triggers the code-owner agent to review, so agents do not break code-owner rules or miss that context.
 
 # Results
 

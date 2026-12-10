@@ -99,6 +99,25 @@ verification against the running app, agents iterate until every criterion passe
 handing off, and work that passes rarely needs rework when I review it. I have not measured
 that as a rate yet, so I am not putting a percentage on it.
 
+## How it keeps itself working
+
+Running for months means two things have to hold: work must survive a crash, and the system
+must get better from its own mistakes without me editing it by hand.
+
+- Recovery. Workers pull tasks the way CI runners do. When a worker dies or restarts, it finds
+  the tasks that were in progress and resumes them from their saved history instead of
+  starting over.
+- Retrospectives that change the skills. At the end of each task the agents run a
+  retrospective, find what did not work well, and open a PR that updates the skills. The next
+  task runs on the improved version.
+- Docs must match code. On every PR a reviewer agent checks whether the code still matches
+  the documentation. If it does not, it posts a blocking comment, so the docs are updated in
+  the same change as the code.
+- A code-owner agent. Context that only applies to certain parts of the codebase lives in
+  markdown files in a dedicated folder. When a change touches paths covered by one of them,
+  the code-owner agent is triggered to review it, so agents do not break those rules or miss
+  that context.
+
 ## Results
 
 The harness now merges about 900 PRs a week on this project, up from about 100 when it first
